@@ -1,0 +1,215 @@
+```yaml
+project:
+  name: "SdSpiBlockDxe"
+  version: "2.0.0"
+  status: "implementation-complete"
+  goal: "Dual-mode UEFI DXE driver for SD/MMC (Host + SPI fallback) as EFI block device"
+  targets:
+    - "UEFI_DXE"
+    - "EDK2"
+  architecture: "dual-mode (MMC_Host, SPI_Fallback)"
+
+features:
+  - "auto_mode_detection"
+  - uhs_i_support:
+      - "SDR12"
+      - "SDR25"
+      - "SDR50"
+      - "SDR104"
+      - "DDR50"
+  - "power_management"
+  - "hotplug_gpio"
+  - "boot_partition_access"
+  - "error_recovery"
+  - crc_validation:
+      - "enable"
+      - "disable"
+  - "watchdog_safe_ops"
+
+hardware:
+  supported_cards:
+    - "MMC"
+    - "SDSC"
+    - "SDHC"
+    - "SDXC"
+    - "SDUC"
+  voltage:
+    range: [2.7, 3.6]
+    typical: [3.0, 3.3]
+    abs_max: 5.0
+  max_write_current_ma: 100
+  power_seq:
+    - "wait_1ms_after_2.2v"
+    - "validate_voltage"
+  spi_signals:
+    mandatory: ["SCLK", "MOSI", "MISO", "CS"]
+    optional: ["CD", "WP"]
+  constraints:
+    - "miso_pullup_10-100k"
+    - "esd_protection_required"
+
+modes:
+  selection_logic:
+    - "if PcdSdCardSpiOnlyMode == TRUE → SPI"
+    - "else if SDHCI available → MMC"
+    - "else if SPI available → SPI"
+    - "else → unsupported"
+  mmc_host:
+    proto: "EFI_SD_MMC_PASS_THRU_PROTOCOL"
+    perf: "up_to_208MHz"
+    bus_width: [4, 8]
+  spi:
+    proto: "EFI_SPI_HC_PROTOCOL"
+    perf: "25MHz"
+    modes: [0, 3]
+    init_clk: "100-400kHz"
+    run_clk: "25MHz"
+
+protocol_impl:
+  command_frame: "6B [0x40|cmd,arg[31:0],crc]"
+  crc:
+    mandatory:
+      CMD0: "0x95"
+      CMD8: "0x87"
+    disable_cmd: "CMD59"
+    polynomial:
+      crc7: "0x89"
+      crc16: "0x1021"
+  responses:
+    R1: "1B"
+    R1b: "R1+busy"
+    R3: "R1+OCR"
+    R7: "R1+interface_cond"
+  transfer:
+    tokens:
+      read: "0xFE"
+      write_single: "0xFE"
+      write_multi: "0xFC"
+      stop: "0xFD"
+    block: 512
+
+init_state_machine:
+  power_on:
+    - "wait_1ms"
+    - "spi_100-400k"
+    - "DI+CS=high"
+    - ">=80_dummy_clocks"
+  states:
+    RESET_CMD0:
+      on: "R1=0x01 → CHECK_V2"
+      else: "FAIL_NO_CARD"
+    CHECK_V2_CMD8:
+      on_v2: "INIT_ACMD41"
+      else: "INIT_LEGACY"
+    INIT_ACMD41:
+      loop: "CMD55+ACMD41 until idle_clear → READ_OCR"
+    READ_OCR: "POST_INIT"
+    POST_INIT:
+      - "raise_clk"
+      - "set_block_512"
+      - "read_CSD"
+      - "read_CID"
+      - "READY"
+  timeouts:
+    ncr: 8000
+    init_total: 1000000
+    write_busy: 600000
+
+uefi_api:
+  produces: ["BLOCK_IO", "BLOCK_IO2", "COMPONENT_NAME2", "DRIVER_BINDING", "DEVICE_PATH"]
+  consumes: ["SPI_HC", "SD_MMC_PASS_THRU", "GPIO", "ArchProtocols"]
+  media:
+    present: "bool"
+    read_only: "WP_or_card_status"
+    block_size: 512
+    align:
+      spi: 1
+      host: 4
+    last_block: "capacity_based"
+
+errors:
+  map:
+    ILLEGAL: "EFI_UNSUPPORTED"
+    CRC: "EFI_CRC_ERROR"
+    ADDR: "EFI_INVALID_PARAMETER"
+    PARAM: "EFI_INVALID_PARAMETER"
+    ERASE: "EFI_DEVICE_ERROR"
+    IDLE: "EFI_NOT_READY"
+    TIMEOUT: "EFI_TIMEOUT"
+    NO_CARD: "EFI_NO_MEDIA"
+  retry:
+    read:
+      max: 3
+      backoff_ms: [0, 5, 20]
+    write:
+      max: 2
+      backoff_ms: [5, 50]
+  fallback:
+    on_host_fail: true
+    requires_spi: true
+    handler: "SdCardHandleModeFallback"
+
+hotplug:
+  detect:
+    primary: "GPIO"
+    fallback: "CMD13_poll"
+  poll_interval_ms: 500
+  events:
+    insert: ["init", "MediaPresent=1", "MediaId++", "install_blockio"]
+    remove: ["abort_io", "MediaPresent=0", "MediaId++"]
+
+performance:
+  multiblock:
+    prefer: "CMD18/25"
+    optimize: "seq"
+    preerase: "ACMD23"
+  dma_align:
+    host: "4B"
+    spi: "1B"
+    bounce: true
+  clock_mgmt: ["gradual_init", "dyn_adjust", "idle_power_save"]
+
+safety:
+  no_5v_drive: true
+  input_validation: ["LBA_range", "buffer_align", "param_sanitize"]
+  watchdog: ["chunk_ops", "feed", "enforce_timeouts"]
+
+files:
+  core: ["SdCardDxe.c", "SdCardBlockIo.c", "SdCardMedia.c", "SdCardHelp.c", "SdCardMode.c"]
+  host: ["HostIo.c"]
+  spi: ["SpiIo.c"]
+  libs: ["DriverLib.c", "SdCardMode.c", "SdCardBlockIo.c", "SpLib.c", "GpioLib.c"]
+  headers: ["SdCardDxe.h", "SdCardBlockIo.h", "DriverLib.h", "GpioLib.h", "HostIo.h", "SdCardHelp.h", "SdCardMode.h", "SpLib.h", "SpiIo.h"]
+
+build:
+  pkgs: ["MdePkg", "MdeModulePkg"]
+  libs: ["UefiDriverEntryPoint", "UefiLib", "BaseLib", "BaseMemoryLib", "MemoryAllocationLib", "DebugLib", "TimerLib", "UefiBootServicesTableLib", "DevicePathLib"]
+  proto_guids: ["SpiHc", "SdMmcPassThru", "Gpio"]
+  pcd:
+    PcdSdCardSpiOnlyMode: "bool"
+
+tests:
+  cards: ["SDSC", "SDHC", "SDXC", "MMC"]
+  ops: ["rand_rw", "seq_multi", "fs_mount", "hotplug", "error_sim"]
+  perf: ["spi_400k-25M", "host_UHS-I", "multiblock_efficiency", "driver_overhead"]
+
+compliance:
+  refs: ["SD_7.10", "SDIO_3.00", "UEFI_2.8", "SPI_supplement"]
+  fs:
+    block_512_only: true
+    GPT: "GptDxe"
+    FAT: "FatDxe"
+    no_fs_in_driver: true
+
+functions:
+  crc: ["SdCardCalculateCrc7", "SdCardCalculateCrc16"]
+  capacity: ["SdCardIsHighCapacityFromOcr"]
+  command: ["SdCardPackCommand", "SdCardSendCommandHost", "SdCardSendCommandSpi"]
+  csd: ["SdCardParseCsdRegister"]
+  memory: ["SdCardAllocateZeroPool"]
+  timing: ["SdCardMicroSecondDelay", "SdCardMilliSecondDelay"]
+  clock: ["SdCardCalculateClockDivisor"]
+  dma: ["SdCardIsBufferAligned", "SdCardCreateBounceBuffer", "SdCardHandleBounceBuffer", "SdCardFreeBounceBuffer"]
+  gpio: ["SdCardDetectPresence", "SdCardIsWriteProtected", "SdCardControlPower"]
+  init: ["SdCardInitializeHost"]
+```

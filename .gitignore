@@ -2,6 +2,9 @@ Build/
 Build_temp/
 build/
 tests/
+BuildScripts/
+ci/
 .vscode/ 
 .idea/
+GEMINI.md
 *.log *.tmp *.o *.obj *.elf *.efi *.so *.dll *.lib *.a *.img *.bin .DS_Store *.swp
