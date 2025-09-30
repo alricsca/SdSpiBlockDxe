@@ -1,13 +1,11 @@
-#include "SdCardDxe.h"
+
 #include "SdCardMedia.h"
 #include "HostIo.h"
 #include "SpiIo.h"
 #include "SdCardMode.h"
-#include <Library/BaseMemoryLib.h>
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiLib.h>
-#include <Library/BaseLib.h>
-#include <Library/MemoryAllocationLib.h>
+#include <Library/MemoryAllocationLib.h> 
 #include <Library/DebugLib.h>
 #include <Library/PcdLib.h>
 #include <Library/DevicePathLib.h>
@@ -261,9 +259,9 @@ SdCardDriverBindingStart(
   Private->BlockIo.Revision = EFI_BLOCK_IO_PROTOCOL_REVISION3;
   Private->BlockIo.Media = &Private->BlockMedia;
   Private->BlockIo.Reset = SdCardMediaReset;
-  Private->BlockIo.ReadBlocks = SdCardMediaReadBlocks;
-  Private->BlockIo.WriteBlocks = SdCardMediaWriteBlocks;
-  Private->BlockIo.FlushBlocks = SdCardMediaFlushBlocks;
+  Private->BlockIo.ReadBlocks = SdCardBlockIoReadBlocks;
+  Private->BlockIo.WriteBlocks = SdCardBlockIoWriteBlocks;
+  Private->BlockIo.FlushBlocks = SdCardBlockIoFlushBlocks;
 
   //
   // Set up Block I/O Media information
@@ -667,6 +665,10 @@ SetPowerState(
       UINT32 Response;
       Status = SdCardSendCommandHost(Private, CMD0, 0, &Response);
     }
+    else
+    {
+      Status = EFI_UNSUPPORTED;
+    }
     break;
 
   case POWER_ON:
@@ -680,6 +682,10 @@ SetPowerState(
     {
       Status = SetBusSpeedHost(Private, 1000000); // 1 MHz
     }
+    else
+    {
+      Status = EFI_UNSUPPORTED;
+    }
     break;
 
   case POWER_SUSPEND:
@@ -688,6 +694,10 @@ SetPowerState(
     if (Private->Mode == SD_CARD_MODE_HOST)
     {
       Status = SetBusSpeedHost(Private, 400000); // 400 kHz
+    }
+    else
+    {
+      Status = EFI_UNSUPPORTED;
     }
     break;
 
@@ -699,12 +709,13 @@ SetPowerState(
   {
     DEBUG((DEBUG_WARN, "SdCard: Failed to set power state %d: %r\n", State, Status));
   }
-  else
-  {
-  }
 
   return Status;
 }
+
+#define SD_CARD_CMD6_SET_PARTITION_ARG_MAIN 0x03B70100
+#define SD_CARD_CMD6_SET_PARTITION_ARG_BOOT 0x03B70200
+#define SD_CARD_CMD6_RESPONSE_STATUS_MASK   0x0000000F
 
 /**
   Switches to boot partition for boot operation.
@@ -720,6 +731,7 @@ SwitchToBootPartition(
 {
   EFI_STATUS Status;
   UINT32 Response;
+  UINT32 PartitionArg;
 
   if (Private == NULL)
   {
@@ -730,7 +742,7 @@ SwitchToBootPartition(
          BootPartition ? "boot" : "main"));
 
   // Send CMD6 to switch partition
-  UINT32 PartitionArg = BootPartition ? 0x03B70200 : 0x03B70100;
+  PartitionArg = BootPartition ? SD_CARD_CMD6_SET_PARTITION_ARG_BOOT : SD_CARD_CMD6_SET_PARTITION_ARG_MAIN;
 
   if (Private->Mode == SD_CARD_MODE_HOST)
   {
@@ -750,7 +762,7 @@ SwitchToBootPartition(
   }
 
   // Check if switch was successful
-  if ((Response & 0x0000000F) != 0)
+  if ((Response & SD_CARD_CMD6_RESPONSE_STATUS_MASK) != 0)
   {
     DEBUG((DEBUG_ERROR, "SdCard: Partition switch failed, response: 0x%08X\n", Response));
     return EFI_DEVICE_ERROR;

@@ -29,18 +29,27 @@
   SdDxeLib
   ByteSwapLib
 
-[PcdsFixedAtBuild.common]
+[PcdsFixedAtBuild]
+  ## GPIO pin for SD card detection (use 0 if not using GPIO detection)
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardDetectGpio|0x00000000|UINT32|0x00000001
   
-[PcdsDynamic.common]
-  ## If TRUE, forces the driver to use SPI mode even if an SDHCI controller is available
-  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardSpiOnlyMode|FALSE|BOOLEAN|0x00000001
+  ## GPIO pin for SD card write protect (use 0 if not using GPIO write protect)
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardWriteProtectGpio|0x00000000|UINT32|0x00000002
+
+  ## GPIO pin for SD card power control (use 0 if not using GPIO power control)
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardPowerGpio|0x00000000|UINT32|0x00000005
 
   ## SD card initialization timeout in milliseconds
-  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardInitTimeoutMs  | 1000  | UINT32  | 0x00010002
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardInitTimeoutMs|1000|UINT32|0x00010002
 
-  ## Enable CRC16 checking for SD transfers
-  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardCrc16Enable    | TRUE  | BOOLEAN | 0x00010003
+[PcdsDynamic]
+  ## If TRUE, forces the driver to use SPI mode only (disables MMC/SD mode)
+  ## If FALSE, driver will attempt MMC/SD mode first, then fall back to SPI if needed
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardSpiOnlyMode|FALSE|BOOLEAN|0x00000003
 
-  ## Maximum SD block size supported by driver
-  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardMaxBlockSize   | 512   | UINT32  | 0x00010004
+  ## If TRUE, enables GPIO support for card detection and write protect
+  ## If FALSE, driver will use alternative detection methods or assume card present
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardGpioSupport|FALSE|BOOLEAN|0x00000004
 
+[Includes]
+../SdCardDxe/Library

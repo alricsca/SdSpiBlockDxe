@@ -1,16 +1,14 @@
 #include "HostIo.h"
-#include "SdCardBlockIo.h"
-#include "SdCardDxe.h"
+
 #include "SdCardMedia.h"
 #include "DriverLib.h"
 #include <Library/DebugLib.h>
 #include <Library/TimerLib.h>
 #include <Library/UefiBootServicesTableLib.h>
-#include <Library/BaseMemoryLib.h>
+#include <Library/BaseMemoryLib.h> 
 #include <Library/MemoryAllocationLib.h>
 #include <Library/PcdLib.h>  // For PCD access
 #include <Protocol/SdMmcPassThru.h> // For SD_MMC protocol definitions
-#include <Library/BaseLib.h> // For SwapBytes32
 
 STATIC
 UINT32

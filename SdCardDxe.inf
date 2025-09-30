@@ -16,6 +16,7 @@
   SpiIo.c
   SpiLib.c
   DriverLib.c
+  SdCardHelp.c
   
 [Packages]
   ShellPkg/ShellPkg.dec
@@ -36,6 +37,8 @@
   PcdLib
   ByteSwapLib
   ShellLib
+  PrintLib
+  GpioLib
   
 [Protocols]
   gEfiSpiHcProtocolGuid
@@ -44,9 +47,13 @@
   gEfiDevicePathProtocolGuid
   gEfiComponentName2ProtocolGuid
   gEfiShellParametersProtocolGuid
+  gEfiDriverBindingProtocolGuid
 
 [Pcd]
   gEfiSdCardDxeTokenSpaceGuid.PcdSdCardSpiOnlyMode
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardDetectGpio
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardWriteProtectGpio
+  gEfiSdCardDxeTokenSpaceGuid.PcdSdCardPowerGpio
 
 [Guids]
   gEfiSdCardDxeTokenSpaceGuid

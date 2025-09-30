@@ -2,7 +2,7 @@
 #define __SD_CARD_DXE_H__
 
 #include <Uefi.h>
-#include <Protocol/SpiConfiguration.h> // Add this include
+#include <Protocol/SpiConfiguration.h>
 #include <Protocol/BlockIo.h>
 #include <Protocol/SpiHc.h>
 #include <Protocol/DriverBinding.h>
@@ -10,20 +10,28 @@
 #include <Protocol/DevicePath.h>
 #include <Protocol/ComponentName2.h>
 #include <Library/BaseLib.h>
-#include "SdCardBlockIo.h"
+#include "SdCardCommon.h"
+
+// Conditional GPIO support based on PCD
+#include <Library/PcdLib.h>
+
+#if PcdGetBool(PcdSdCardGpioSupport)
+  #include <Protocol/Gpio.h>
+  #define GPIO_SUPPORT_ENABLED 1
+#else
+  #define GPIO_SUPPORT_ENABLED 0
+#endif
 
 // Define SD Card Device Path GUID
 extern EFI_GUID gSdCardDevicePathGuid;
 
-typedef enum
-{
+typedef enum {
   SD_CARD_MODE_UNKNOWN,
   SD_CARD_MODE_HOST,
   SD_CARD_MODE_SPI
 } SD_CARD_MODE;
 
-typedef enum
-{
+typedef enum {
   CARD_TYPE_UNKNOWN,
   CARD_TYPE_SD_V1,
   CARD_TYPE_SD_V2_SC,
@@ -32,12 +40,11 @@ typedef enum
 } CARD_TYPE;
 
 // Private data structure for the SD Card device instance
-#define SD_CARD_PRIVATE_DATA_SIGNATURE SIGNATURE_32('s', 'd', 'c', 'd')
+#define SD_CARD_PRIVATE_DATA_SIGNATURE SIGNATURE_32('s','d','c','d')
 #define SD_CARD_PRIVATE_DATA_FROM_BLOCK_IO(a) \
   CR(a, SD_CARD_PRIVATE_DATA, BlockIo, SD_CARD_PRIVATE_DATA_SIGNATURE)
 
-typedef struct _SD_CARD_PRIVATE_DATA
-{
+typedef struct _SD_CARD_PRIVATE_DATA {
   // Driver and Device Identification
   UINT32 Signature;                           // Structure signature for validation
   EFI_DRIVER_BINDING_PROTOCOL *DriverBinding; // Driver binding protocol instance
@@ -56,6 +63,12 @@ typedef struct _SD_CARD_PRIVATE_DATA
   UINT32 MaxClockHz;     // Maximum supported clock frequency
   UINT32 CurrentClockHz; // Current operational clock frequency
   UINT8 BusWidth;        // Data bus width (1, 2, or 4 bits)
+
+  // Conditional GPIO Configuration
+  #if GPIO_SUPPORT_ENABLED
+  UINT32 CardDetectGpio;
+  UINT32 WriteProtectGpio;
+  #endif
 
   // Card Registers
   UINT8 Csd[16]; // Card-Specific Data register
@@ -100,6 +113,9 @@ typedef struct _SD_CARD_PRIVATE_DATA
   EFI_BLOCK_IO_PROTOCOL BlockIo; // Block I/O protocol instance
   EFI_BLOCK_IO_MEDIA BlockMedia; // Block I/O media information
 
+  // Event Handling
+  EFI_EVENT HotplugEvent;
+
 } SD_CARD_PRIVATE_DATA;
 
 extern EFI_GUID gSdCardDevicePathGuid;
@@ -108,68 +124,20 @@ extern EFI_COMPONENT_NAME2_PROTOCOL gSdCardComponentName2;
 //
 // Function prototypes
 //
-EFI_STATUS
-EFIAPI
-SdCardInitialize(
-    IN SD_CARD_PRIVATE_DATA *Private);
+EFI_STATUS EFIAPI SdCardInitialize(IN SD_CARD_PRIVATE_DATA *Private);
+EFI_STATUS EFIAPI SdCardMediaReset(IN EFI_BLOCK_IO_PROTOCOL *This, IN BOOLEAN ExtendedVerification);
+EFI_STATUS EFIAPI SdCardBlockIoReadBlocks(IN EFI_BLOCK_IO_PROTOCOL *This, IN UINT32 MediaId, IN EFI_LBA Lba, IN UINTN BufferSize, OUT VOID *Buffer);
+EFI_STATUS EFIAPI SdCardBlockIoWriteBlocks(IN EFI_BLOCK_IO_PROTOCOL *This, IN UINT32 MediaId, IN EFI_LBA Lba, IN UINTN BufferSize, IN VOID *Buffer);
+EFI_STATUS EFIAPI SdCardBlockIoFlushBlocks(IN EFI_BLOCK_IO_PROTOCOL *This);
 
-EFI_STATUS
-EFIAPI
-SdCardExecuteReadWrite(
-    IN SD_CARD_PRIVATE_DATA *Private,
-    IN EFI_LBA Lba,
-    IN UINTN BufferSize,
-    IN VOID *Buffer,
-    IN BOOLEAN IsWrite);
-
-//
-// Media functions from SdCardMedia.c
-//
-EFI_STATUS
-EFIAPI
-SdCardMediaReset(
-    IN EFI_BLOCK_IO_PROTOCOL *This,
-    IN BOOLEAN ExtendedVerification);
-
-EFI_STATUS
-EFIAPI
-SdCardMediaReadBlocks(
-    IN EFI_BLOCK_IO_PROTOCOL *This,
-    IN UINT32 MediaId,
-    IN EFI_LBA Lba,
-    IN UINTN BufferSize,
-    OUT VOID *Buffer);
-
-EFI_STATUS
-EFIAPI
-SdCardMediaWriteBlocks(
-    IN EFI_BLOCK_IO_PROTOCOL *This,
-    IN UINT32 MediaId,
-    IN EFI_LBA Lba,
-    IN UINTN BufferSize,
-    IN VOID *Buffer);
-
-EFI_STATUS
-EFIAPI
-SdCardMediaFlushBlocks(
-    IN EFI_BLOCK_IO_PROTOCOL *This);
+// Card detection functions (with conditional GPIO support)
+BOOLEAN EFIAPI SdCardDetectPresence(IN SD_CARD_PRIVATE_DATA *Private);
+BOOLEAN EFIAPI SdCardIsWriteProtected(IN SD_CARD_PRIVATE_DATA *Private);
+EFI_STATUS EFIAPI SdCardWaitPowerStable(IN SD_CARD_PRIVATE_DATA *Private);
 
 // Component Name Protocol functions
-EFI_STATUS
-EFIAPI
-GetDriverName(
-    IN EFI_COMPONENT_NAME2_PROTOCOL *This,
-    IN CHAR8 *Language,
-    OUT CHAR16 **DriverName);
-
-EFI_STATUS
-EFIAPI
-GetControllerName(
-    IN EFI_COMPONENT_NAME2_PROTOCOL *This,
-    IN EFI_HANDLE ControllerHandle,
-    IN EFI_HANDLE ChildHandle OPTIONAL,
-    IN CHAR8 *Language,
-    OUT CHAR16 **ControllerName);
+EFI_STATUS EFIAPI GetDriverName(IN EFI_COMPONENT_NAME2_PROTOCOL *This, IN CHAR8 *Language, OUT CHAR16 **DriverName);
+EFI_STATUS EFIAPI GetControllerName(IN EFI_COMPONENT_NAME2_PROTOCOL *This, IN EFI_HANDLE ControllerHandle, IN EFI_HANDLE ChildHandle OPTIONAL, IN CHAR8 *Language, OUT CHAR16 **ControllerName);
 
 extern EFI_DRIVER_BINDING_PROTOCOL gSdCardDriverBinding;
 

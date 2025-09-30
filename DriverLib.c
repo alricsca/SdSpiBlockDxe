@@ -1,15 +1,135 @@
-#include "SdCardBlockIo.h"
 #include "DriverLib.h"
 #include "HostIo.h"
 #include <Library/DebugLib.h>
 #include <Library/MemoryAllocationLib.h>
-#include <Library/BaseMemoryLib.h>
-#include <Library/BaseLib.h>
 #include <Library/UefiBootServicesTableLib.h>
+#include <Library/PcdLib.h>
 #include <Protocol/SdMmcPassThru.h>
 #include <Protocol/SpiHc.h>
 
-// Use these standardized implementations instead of multiple versions
+
+/**
+  Multipath GPIO card detection using EDK2 GpioLib.
+  Supports runtime detection of available GPIO implementation.
+**/
+BOOLEAN
+EFIAPI
+SdCardDetectPresence (
+  IN SD_CARD_PRIVATE_DATA  *Private
+  )
+{
+  BOOLEAN CardPresent = FALSE;
+  UINTN GpioPin;
+  UINTN GpioValue;
+  EFI_STATUS Status;
+  
+  // Get card detect GPIO pin from PCD (platform-specific)
+  GpioPin = PcdGet32(PcdSdCardDetectGpio);
+  
+  if (GpioPin != GPIO_DISABLED) {
+    // Try GPIO-based detection first
+    Status = GpioGetInputValue (GpioPin, &GpioValue);
+    if (!EFI_ERROR(Status)) {
+      // Platform-specific polarity (typically active low: 0 = card present)
+      CardPresent = (GpioValue == 0);
+      DEBUG((DEBUG_VERBOSE, "SdCard: GPIO card detection: pin=%d, value=%d, present=%d\n", 
+             GpioPin, GpioValue, CardPresent));
+      return CardPresent;
+    } else {
+      DEBUG((DEBUG_WARN, "SdCard: GPIO card detect failed: %r, using software fallback\n", Status));
+    }
+  }
+  
+  // Software fallback: command-based detection
+  if (Private->IsInitialized) {
+    if (Private->Mode == SD_CARD_MODE_HOST) {
+      UINT32 Response;
+      Status = SdCardSendCommandHost(Private, CMD13, Private->Rca << 16, &Response);
+      CardPresent = !EFI_ERROR(Status) && (Response == 0);
+    } else {
+      UINT8 Response;
+      Status = SdCardSendCommandSpi(Private, CMD13, 0, &Response);
+      CardPresent = !EFI_ERROR(Status) && (Response == 0);
+    }
+    DEBUG((DEBUG_VERBOSE, "SdCard: Software card detection: %d\n", CardPresent));
+  } else {
+    // If not initialized, assume card is present (will be verified during init)
+    CardPresent = TRUE;
+  }
+  
+  return CardPresent;
+}
+
+/**
+  Multipath write protect detection using EDK2 GpioLib.
+**/
+BOOLEAN
+EFIAPI
+SdCardIsWriteProtected (
+  IN SD_CARD_PRIVATE_DATA  *Private
+  )
+{
+  UINTN GpioPin;
+  UINTN GpioValue;
+  EFI_STATUS Status;
+  
+  // Get write protect GPIO pin from PCD
+  GpioPin = PcdGet32(PcdSdCardWriteProtectGpio);
+  
+  if (GpioPin != GPIO_DISABLED) {
+    Status = GpioGetInputValue (GpioPin, &GpioValue);
+    if (!EFI_ERROR(Status)) {
+      // Typically active high: 1 = write protected
+      BOOLEAN WriteProtected = (GpioValue == 1);
+      DEBUG((DEBUG_VERBOSE, "SdCard: GPIO write protect: pin=%d, value=%d, protected=%d\n", 
+             GpioPin, GpioValue, WriteProtected));
+      return WriteProtected;
+    } else {
+      DEBUG((DEBUG_WARN, "SdCard: GPIO write protect failed: %r\n", Status));
+    }
+  }
+  
+  // As per specification: "MicroSD lacks reliable mechanical WP; don't force ReadOnly unless platform asserts it"
+  DEBUG((DEBUG_VERBOSE, "SdCard: No write protect detection, defaulting to writable\n"));
+  return FALSE;
+}
+
+/**
+  Power control using GPIO if available.
+**/
+EFI_STATUS
+EFIAPI
+SdCardControlPower (
+  IN SD_CARD_PRIVATE_DATA  *Private,
+  IN BOOLEAN               PowerOn
+  )
+{
+  UINTN PowerGpioPin;
+  EFI_STATUS Status;
+  
+  // Platform would define power control GPIO in PCD if available
+  PowerGpioPin = PcdGet32(PcdSdCardPowerGpio);
+  
+  if (PowerGpioPin != GPIO_DISABLED) {
+    Status = GpioSetOutputValue (PowerGpioPin, PowerOn ? 1 : 0);
+    if (!EFI_ERROR(Status)) {
+      DEBUG((DEBUG_INFO, "SdCard: Power %s via GPIO pin %d\n", 
+             PowerOn ? "on" : "off", PowerGpioPin));
+      return EFI_SUCCESS;
+    }
+  }
+  
+  // If no GPIO power control, just do the power stabilization delay
+  if (PowerOn) {
+    gBS->Stall(1000); // 1ms delay for power stabilization
+    DEBUG((DEBUG_VERBOSE, "SdCard: Power stabilization delay completed\n"));
+  }
+  
+  return EFI_SUCCESS;
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+
 /**
   Calculates CRC7 for SD card commands.
   Polynomial: x^7 + x^3 + 1 (0x89)
@@ -205,6 +325,7 @@ SdCardAllocateZeroPool (
   
   return Buffer;
 }
+
 /**
   Delays for a specified number of microseconds using the Stall function.
   @param[in] Microseconds  Number of microseconds to delay
@@ -353,5 +474,3 @@ SdCardFreeBounceBuffer (
     FreePool(BounceBuffer);
   }
 }
-
-

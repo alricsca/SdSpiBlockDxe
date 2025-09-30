@@ -140,35 +140,4 @@ typedef struct
 
 #pragma pack()
 
-EFI_STATUS
-EFIAPI
-SdCardParseCsdRegister(
-    IN CONST UINT8 *Csd,
-    OUT UINT64 *Capacity,
-    OUT UINT32 *BlockSize,
-    OUT BOOLEAN *IsHighCapacity);
-/**
-  Implementation of EFI_BLOCK_IO_PROTOCOL.ReadBlocks()
-
-  @param[in]  This        Pointer to the Block I/O protocol instance
-  @param[in]  MediaId     ID of the media, changes every time the media is replaced
-  @param[in]  Lba         Starting Logical Block Address to read from
-  @param[in]  BufferSize  Size of Buffer, must be a multiple of device block size
-  @param[out] Buffer      Pointer to the destination buffer for the data
-
-  @retval EFI_SUCCESS           The data was read correctly from the device
-  @retval EFI_DEVICE_ERROR      The device reported an error while reading
-  @retval EFI_NO_MEDIA          There is no media in the device
-  @retval EFI_MEDIA_CHANGED     The MediaId does not match the current device
-  @retval EFI_BAD_BUFFER_SIZE   BufferSize is not a multiple of the block size
-  @retval EFI_INVALID_PARAMETER The read request contains an invalid LBA
-**/
-EFI_STATUS
-EFIAPI
-SdCardBlockIoReadBlocks(
-    IN EFI_BLOCK_IO_PROTOCOL *This,
-    IN UINT32 MediaId,
-    IN EFI_LBA Lba,
-    IN UINTN BufferSize,
-    OUT VOID *Buffer);
 #endif // SD_CARD_Block_IO_H_

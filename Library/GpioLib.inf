@@ -1,0 +1,16 @@
+[Defines]
+  INF_VERSION        = 0x00010005
+  BASE_NAME          = GpioLib
+  FILE_GUID          = 12345678-1234-1234-1234-1234567890AB
+  MODULE_TYPE        = BASE
+  VERSION_STRING     = 1.0
+  LIBRARY_CLASS      = GpioLib
+
+[Sources]
+  GpioLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseLib
