@@ -5,7 +5,7 @@ This is a dual-mode UEFI DXE driver for SD cards. It will use an MMC host contro
 
 This project is dual-licensed:
 
-- [GNU GPL v3 (or later)](LICENSE)  
+- [GNU GPL v3 (or later)](LICENSE.txt)  
 - [BSD 2-Clause License](BSD-2-Clause.txt)  
 
 You may choose which license you prefer to use.  
