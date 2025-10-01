@@ -1,5 +1,5 @@
-# UefiDualModeSdBlockDxe-MmcOrSpi
-This is a dual-mode UEFI DXE driver for SD cards. It will use an MMC host controller if available, otherwise it falls back to direct SPI mode, exposing the card via EFI_BLOCK_IO_PROTOCOL so fat.efi can mount EFI partitions.
+# SpiBlockModeDxe
+This is a dual-mode UEFI SpiBlockModeDxe driver for SD cards. It will attempt to use SPI mode, exposing the card to allow the use of EFI_BLOCK_IO_PROTOCOL so fat.efi can mount EFI partitions.
 
 ## License
 
