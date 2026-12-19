@@ -1,0 +1,41 @@
+## @file
+#  Standalone Reference Example: RealTek RTS5264 PCIe EFI_SD_MMC_PASS_THRU_PROTOCOL
+#  UEFI DXE Driver INF (decoupled from core SdSpiBlockDxe drivers).
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = RtsxPciPassThruDxe
+  FILE_GUID                      = 98C1DC29-C5DB-4ADD-B5FA-5A60F7F1FC7A
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 1.0.0
+  ENTRY_POINT                    = RtsxPciPassThruEntryPoint
+  UNLOAD_IMAGE                   = RtsxPciPassThruUnload
+
+[Sources]
+  RtsxRegs.h
+  RtsxHw.h
+  RtsxHw.c
+  RtsxSdCmd.h
+  RtsxSdCmd.c
+  RtsxPciPassThruDxe.h
+  RtsxPciPassThruDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  DevicePathLib
+  DebugLib
+
+[Protocols]
+  gEfiPciIoProtocolGuid              ## TO_START
+  gEfiSdMmcPassThruProtocolGuid      ## BY_START

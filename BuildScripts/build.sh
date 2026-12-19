@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-set -eo pipefail
-cd ../edk2
-source edksetup.sh
-export PACKAGES_PATH=/workspaces/projects/SdCardDxe:/workspaces/projects/edk2
-build -p /workspaces/projects/SdCardDxe/SdCardDxe.dsc -a X64 -t GCC
-popd
-echo "Build Complete"
-exit 0
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "${SCRIPT_DIR}/../build.sh" "$@"

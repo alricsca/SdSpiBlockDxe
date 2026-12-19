@@ -1,0 +1,38 @@
+## @file
+#  SdSpiBlockDxe Package Declaration File (v3.0.0 — Pure UEFI / Zero-Shim)
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEC_SPECIFICATION              = 0x0001001A
+  PACKAGE_NAME                   = SdSpiBlockDxe
+  PACKAGE_GUID                   = 8EAB1C2E-6D6E-49C7-897A-BD2D0115F28A
+  PACKAGE_VERSION                = 3.0.0
+
+[Includes]
+  Include
+
+[LibraryClasses]
+  ##  @libraryclass  Provides SD CRC7 and CRC16 calculation utilities.
+  SdSpiCrcLib|Include/Library/SdSpiCrcLib.h
+
+[Guids]
+  ## Token space GUID for SdSpiBlockDxe package PCDs.
+  gSdSpiBlockDxeTokenSpaceGuid   = { 0x9176d0c2, 0x9cc6, 0x4238, { 0xaf, 0x10, 0xc3, 0x0a, 0x40, 0xae, 0x7d, 0x2a } }
+
+  ## SPI Peripheral Driver GUID declared in EFI_SPI_CONFIGURATION_PROTOCOL for SPI-wired SD slots.
+  gSdSpiBlockPeripheralDriverGuid = { 0x1c4c5bee, 0x60ae, 0x488a, { 0xbe, 0x73, 0x72, 0x9c, 0xed, 0xf9, 0xba, 0xe0 } }
+
+  ## Vendor Device Path GUID for SPI-attached SD card child handles.
+  gSdSpiDevicePathGuid           = { 0x97f1b651, 0xf02d, 0x4082, { 0x82, 0x62, 0x64, 0x8d, 0x36, 0xa4, 0xd7, 0x59 } }
+
+[PcdsFixedAtBuild]
+  ## Enable CRC7/CRC16 verification (CMD59) in SPI mode.
+  gSdSpiBlockDxeTokenSpaceGuid.PcdForceSpiCrcCheck|TRUE|BOOLEAN|0x00000001
+
+  ## Maximum operational SPI clock frequency in Hz (SD SPI spec max = 25 MHz).
+  gSdSpiBlockDxeTokenSpaceGuid.PcdSpiMaxClockFrequencyHz|25000000|UINT32|0x00000002
+
+  ## Default post-power-on stabilization delay in milliseconds.
+  gSdSpiBlockDxeTokenSpaceGuid.PcdSdCardPowerOnDelayMs|10|UINT32|0x00000003

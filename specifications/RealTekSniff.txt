@@ -1,0 +1,399 @@
+# Enhanced MMC/SD Host Developer Report
+
+## Detected MMC Hosts in /sys/class/mmc_host/
+- mmc0
+  - driver: rtsx_pci_sdmmc
+  - modalias: platform:rtsx_pci_sdmmc
+
+## Loaded Kernel Modules
+xfs                  2912256  0
+nilfs2               327680   0
+jfs                  266240   0
+nls_ucs2_utils       8192     1
+quota_v2             12288    0
+quota_tree           24576    1
+ext4                 1142784  0
+mbcache              20480    1
+jbd2                 204800   1
+mmc_block            69632    0
+rpmb_core            20480    1
+rfcomm               102400   16
+snd_seq_dummy        12288    0
+snd_hrtimer          12288    1
+snd_seq              135168   7
+snd_seq_device       16384    1
+ccm                  20480    9
+nft_fib_inet         12288    1
+nft_fib_ipv4         12288    1
+nft_fib_ipv6         12288    1
+nft_fib              12288    3
+af_packet            65536    6
+nft_reject_inet      12288    12
+nf_reject_ipv4       16384    1
+nf_reject_ipv6       20480    1
+nft_reject           12288    1
+nft_ct               28672    7
+nft_chain_nat        12288    3
+ip6table_nat         12288    0
+ip6table_mangle      12288    0
+ip6table_raw         12288    0
+ip6table_security    12288    0
+iptable_nat          12288    0
+nf_nat               65536    3
+nf_conntrack         212992   2
+nf_defrag_ipv6       24576    1
+nf_defrag_ipv4       12288    1
+iptable_mangle       12288    0
+iptable_raw          12288    0
+iptable_security     12288    0
+ip6table_filter      12288    0
+qrtr                 57344    2
+cmac                 12288    5
+algif_hash           16384    1
+algif_skcipher       12288    1
+iptable_filter       12288    0
+af_alg               36864    6
+bnep                 36864    2
+binfmt_misc          28672    1
+nls_iso8859_1        12288    2
+nls_cp437            16384    2
+vfat                 24576    2
+fat                  114688   1
+squashfs             94208    3
+uvcvideo             188416   1
+ath9k                184320   0
+videobuf2_vmalloc    20480    1
+uvc                  12288    1
+videobuf2_memops     16384    1
+videobuf2_v4l2       45056    1
+videobuf2_common     98304    4
+spi_nor              172032   0
+ath9k_common         20480    1
+ath9k_hw             552960   2
+mtd                  110592   1
+videodev             409600   2
+intel_rapl_msr       20480    0
+iTCO_wdt             16384    0
+intel_pmc_bxt        16384    1
+ath                  40960    3
+iTCO_vendor_support  12288    1
+intel_rapl_common    53248    1
+x86_pkg_temp_thermal 16384    0
+spi_intel_platform   12288    0
+mei_pxp              20480    0
+spi_intel            36864    1
+mc                   94208    5
+mei_hdcp             28672    0
+intel_powerclamp     20480    0
+snd_hda_codec_realtek 221184   1
+snd_hda_codec_generic 114688   1
+mac80211             1527808  1
+ath3k                20480    0
+coretemp             20480    0
+snd_hda_scodec_component 20480    1
+snd_hda_intel        69632    1
+snd_intel_dspcfg     45056    1
+snd_intel_sdw_acpi   16384    1
+pktcdvd              61440    0
+btusb                81920    0
+snd_hda_codec        221184   3
+btrtl                32768    1
+kvm_intel            434176   10
+alx                  69632    0
+btintel              73728    1
+snd_hda_core         147456   4
+libarc4              12288    1
+msi_wmi              20480    0
+dm_service_time      12288    1
+cfg80211             1396736  4
+thermal              28672    0
+sparse_keymap        12288    1
+btbcm                24576    1
+btmtk                32768    1
+kvm                  1376256  9
+snd_hwdep            24576    1
+snd_pcm              233472   3
+bluetooth            1056768  45
+snd_timer            57344    3
+rfkill               45056    9
+crc16                12288    2
+mdio                 12288    1
+snd                  159744   13
+mei_me               57344    2
+soundcore            16384    1
+mei                  200704   5
+irqbypass            16384    1
+ac                   16384    0
+joydev               28672    0
+lpc_ich              28672    0
+pcspkr               12288    0
+at24                 28672    0
+tiny_power_button    12288    0
+nvme_fabrics         49152    0
+nvme_core            262144   1
+dm_multipath         53248    2
+loop                 45056    6
+nvme_keyring         20480    2
+efi_pstore           12288    0
+fuse                 270336   9
+dm_mod               245760   20
+nvme_auth            32768    1
+hid_logitech_hidpp   73728    0
+hid_logitech_dj      40960    0
+hid_gt683r           12288    0
+hid_generic          12288    0
+usbhid               86016    2
+sr_mod               28672    0
+cdrom                81920    2
+i915                 4800512  96
+ahci                 57344    7
+libahci              65536    1
+libata               499712   2
+sd_mod               81920    7
+scsi_dh_emc          12288    0
+rtsx_pci_sdmmc       36864    0
+scsi_dh_rdac         12288    0
+polyval_clmulni      12288    0
+ghash_clmulni_intel  12288    0
+mmc_core             299008   2
+sha512_ssse3         49152    0
+i2c_algo_bit         24576    1
+scsi_dh_alua         28672    0
+xhci_pci             24576    0
+drm_buddy            28672    1
+sha1_ssse3           32768    0
+mxm_wmi              12288    0
+video                81920    2
+aesni_intel          98304    11
+xhci_hcd             417792   1
+battery              28672    0
+ttm                  126976   1
+sg                   53248    0
+ehci_pci             20480    0
+ehci_hcd             114688   1
+intel_oc_wdt         12288    0
+scsi_mod             348160   9
+wmi                  32768    3
+button               24576    0
+rtsx_pci             139264   1
+drm_display_helper   290816   2
+scsi_common          16384    6
+usbcore              454656   10
+cec                  94208    2
+rc_core              77824    1
+serio_raw            20480    0
+btrfs                2588672  3
+blake2b_generic      20480    0
+xor                  24576    1
+raid6_pq             126976   1
+br_netfilter         36864    0
+bridge               450560   1
+stp                  12288    1
+llc                  16384    2
+nf_tables            389120   451
+nbd                  73728    0
+i2c_i801             40960    1
+i2c_mux              16384    1
+i2c_smbus            20480    1
+msr                  12288    0
+i2c_dev              28672    16
+ip6_tables           36864    5
+nfnetlink            20480    3
+efivarfs             36864    1
+dmi_sysfs            24576    0
+ip_tables            36864    5
+x_tables             69632    12
+
+## Kernel Source
+Found at: /usr/src/linux
+
+### Candidate Driver Files
+- /usr/src/linux/drivers/mmc/host/Kconfig
+- /usr/src/linux/drivers/mmc/host/Makefile
+- /usr/src/linux/drivers/mmc/host/alcor.c
+- /usr/src/linux/drivers/mmc/host/atmel-mci.c
+- /usr/src/linux/drivers/mmc/host/au1xmmc.c
+- /usr/src/linux/drivers/mmc/host/bcm2835.c
+- /usr/src/linux/drivers/mmc/host/cavium-octeon.c
+- /usr/src/linux/drivers/mmc/host/cavium-thunderx.c
+- /usr/src/linux/drivers/mmc/host/cavium.c
+- /usr/src/linux/drivers/mmc/host/cavium.h
+- /usr/src/linux/drivers/mmc/host/cb710-mmc.c
+- /usr/src/linux/drivers/mmc/host/cb710-mmc.h
+- /usr/src/linux/drivers/mmc/host/cqhci-core.c
+- /usr/src/linux/drivers/mmc/host/cqhci-crypto.c
+- /usr/src/linux/drivers/mmc/host/cqhci-crypto.h
+- /usr/src/linux/drivers/mmc/host/cqhci.h
+- /usr/src/linux/drivers/mmc/host/davinci_mmc.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-bluefield.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-exynos.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-exynos.h
+- /usr/src/linux/drivers/mmc/host/dw_mmc-hi3798cv200.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-hi3798mv200.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-k3.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-pci.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-pltfm.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-pltfm.h
+- /usr/src/linux/drivers/mmc/host/dw_mmc-rockchip.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc-starfive.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc.c
+- /usr/src/linux/drivers/mmc/host/dw_mmc.h
+- /usr/src/linux/drivers/mmc/host/jz4740_mmc.c
+- /usr/src/linux/drivers/mmc/host/litex_mmc.c
+- /usr/src/linux/drivers/mmc/host/loongson2-mmc.c
+- /usr/src/linux/drivers/mmc/host/meson-gx-mmc.c
+- /usr/src/linux/drivers/mmc/host/meson-mx-sdhc-clkc.c
+- /usr/src/linux/drivers/mmc/host/meson-mx-sdhc-mmc.c
+- /usr/src/linux/drivers/mmc/host/meson-mx-sdhc.h
+- /usr/src/linux/drivers/mmc/host/meson-mx-sdio.c
+- /usr/src/linux/drivers/mmc/host/mmc_hsq.c
+- /usr/src/linux/drivers/mmc/host/mmc_hsq.h
+- /usr/src/linux/drivers/mmc/host/mmc_spi.c
+- /usr/src/linux/drivers/mmc/host/mmci.c
+- /usr/src/linux/drivers/mmc/host/mmci.h
+- /usr/src/linux/drivers/mmc/host/mmci_qcom_dml.c
+- /usr/src/linux/drivers/mmc/host/mmci_stm32_sdmmc.c
+- /usr/src/linux/drivers/mmc/host/moxart-mmc.c
+- /usr/src/linux/drivers/mmc/host/mtk-sd.c
+- /usr/src/linux/drivers/mmc/host/mvsdio.c
+- /usr/src/linux/drivers/mmc/host/mvsdio.h
+- /usr/src/linux/drivers/mmc/host/mxcmmc.c
+- /usr/src/linux/drivers/mmc/host/mxs-mmc.c
+- /usr/src/linux/drivers/mmc/host/of_mmc_spi.c
+- /usr/src/linux/drivers/mmc/host/omap.c
+- /usr/src/linux/drivers/mmc/host/omap_hsmmc.c
+- /usr/src/linux/drivers/mmc/host/owl-mmc.c
+- /usr/src/linux/drivers/mmc/host/pxamci.c
+- /usr/src/linux/drivers/mmc/host/pxamci.h
+- /usr/src/linux/drivers/mmc/host/renesas_sdhi.h
+- /usr/src/linux/drivers/mmc/host/renesas_sdhi_core.c
+- /usr/src/linux/drivers/mmc/host/renesas_sdhi_internal_dmac.c
+- /usr/src/linux/drivers/mmc/host/renesas_sdhi_sys_dmac.c
+- /usr/src/linux/drivers/mmc/host/rtsx_pci_sdmmc.c
+- /usr/src/linux/drivers/mmc/host/rtsx_usb_sdmmc.c
+- /usr/src/linux/drivers/mmc/host/sdhci-acpi.c
+- /usr/src/linux/drivers/mmc/host/sdhci-bcm-kona.c
+- /usr/src/linux/drivers/mmc/host/sdhci-brcmstb.c
+- /usr/src/linux/drivers/mmc/host/sdhci-cadence.c
+- /usr/src/linux/drivers/mmc/host/sdhci-cqhci.h
+- /usr/src/linux/drivers/mmc/host/sdhci-dove.c
+- /usr/src/linux/drivers/mmc/host/sdhci-esdhc-imx.c
+- /usr/src/linux/drivers/mmc/host/sdhci-esdhc-mcf.c
+- /usr/src/linux/drivers/mmc/host/sdhci-esdhc.h
+- /usr/src/linux/drivers/mmc/host/sdhci-iproc.c
+- /usr/src/linux/drivers/mmc/host/sdhci-milbeaut.c
+- /usr/src/linux/drivers/mmc/host/sdhci-msm.c
+- /usr/src/linux/drivers/mmc/host/sdhci-npcm.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-arasan.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-aspeed-test.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-aspeed.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-at91.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-dwcmshc.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-esdhc.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-hlwd.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-k1.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-ma35d1.c
+- /usr/src/linux/drivers/mmc/host/sdhci-of-sparx5.c
+- /usr/src/linux/drivers/mmc/host/sdhci-omap.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pci-arasan.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pci-core.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pci-dwc-mshc.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pci-gli.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pci-o2micro.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pci.h
+- /usr/src/linux/drivers/mmc/host/sdhci-pic32.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pltfm.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pltfm.h
+- /usr/src/linux/drivers/mmc/host/sdhci-pxav2.c
+- /usr/src/linux/drivers/mmc/host/sdhci-pxav3.c
+- /usr/src/linux/drivers/mmc/host/sdhci-s3c.c
+- /usr/src/linux/drivers/mmc/host/sdhci-spear.c
+- /usr/src/linux/drivers/mmc/host/sdhci-sprd.c
+- /usr/src/linux/drivers/mmc/host/sdhci-st.c
+- /usr/src/linux/drivers/mmc/host/sdhci-tegra.c
+- /usr/src/linux/drivers/mmc/host/sdhci-uhs2.c
+- /usr/src/linux/drivers/mmc/host/sdhci-uhs2.h
+- /usr/src/linux/drivers/mmc/host/sdhci-xenon-phy.c
+- /usr/src/linux/drivers/mmc/host/sdhci-xenon.c
+- /usr/src/linux/drivers/mmc/host/sdhci-xenon.h
+- /usr/src/linux/drivers/mmc/host/sdhci.c
+- /usr/src/linux/drivers/mmc/host/sdhci.h
+- /usr/src/linux/drivers/mmc/host/sdhci_am654.c
+- /usr/src/linux/drivers/mmc/host/sdhci_f_sdh30.c
+- /usr/src/linux/drivers/mmc/host/sdhci_f_sdh30.h
+- /usr/src/linux/drivers/mmc/host/sdricoh_cs.c
+- /usr/src/linux/drivers/mmc/host/sh_mmcif.c
+- /usr/src/linux/drivers/mmc/host/sunplus-mmc.c
+- /usr/src/linux/drivers/mmc/host/sunxi-mmc.c
+- /usr/src/linux/drivers/mmc/host/tifm_sd.c
+- /usr/src/linux/drivers/mmc/host/tmio_mmc.h
+- /usr/src/linux/drivers/mmc/host/tmio_mmc_core.c
+- /usr/src/linux/drivers/mmc/host/toshsd.c
+- /usr/src/linux/drivers/mmc/host/toshsd.h
+- /usr/src/linux/drivers/mmc/host/uniphier-sd.c
+- /usr/src/linux/drivers/mmc/host/usdhi6rol0.c
+- /usr/src/linux/drivers/mmc/host/ushc.c
+- /usr/src/linux/drivers/mmc/host/via-sdmmc.c
+- /usr/src/linux/drivers/mmc/host/vub300.c
+- /usr/src/linux/drivers/mmc/host/wbsd.c
+- /usr/src/linux/drivers/mmc/host/wbsd.h
+- /usr/src/linux/drivers/mmc/host/wmt-sdmmc.c
+
+## Kernel Config Options (MMC)
+CONFIG_PCI_MMCONFIG=y
+CONFIG_MMCONF_FAM10H=y
+CONFIG_MMC=m
+CONFIG_MMC_BLOCK=m
+CONFIG_MMC_BLOCK_MINORS=8
+# CONFIG_MMC_TEST is not set
+CONFIG_MMC_CRYPTO=y
+# MMC/SD/SDIO Host Controller Drivers
+# CONFIG_MMC_DEBUG is not set
+CONFIG_MMC_SDHCI=m
+CONFIG_MMC_SDHCI_IO_ACCESSORS=y
+CONFIG_MMC_SDHCI_UHS2=m
+CONFIG_MMC_SDHCI_PCI=m
+CONFIG_MMC_RICOH_MMC=y
+CONFIG_MMC_SDHCI_ACPI=m
+CONFIG_MMC_SDHCI_PLTFM=m
+# CONFIG_MMC_SDHCI_F_SDH30 is not set
+CONFIG_MMC_WBSD=m
+CONFIG_MMC_ALCOR=m
+CONFIG_MMC_TIFM_SD=m
+CONFIG_MMC_SPI=m
+CONFIG_MMC_SDRICOH_CS=m
+CONFIG_MMC_CB710=m
+CONFIG_MMC_VIA_SDMMC=m
+CONFIG_MMC_VUB300=m
+CONFIG_MMC_USHC=m
+CONFIG_MMC_USDHI6ROL0=m
+CONFIG_MMC_REALTEK_PCI=m
+CONFIG_MMC_REALTEK_USB=m
+CONFIG_MMC_CQHCI=m
+CONFIG_MMC_HSQ=m
+CONFIG_MMC_TOSHIBA_PCI=m
+CONFIG_MMC_MTK=m
+CONFIG_MMC_SDHCI_XENON=m
+# CONFIG_MMC35240 is not set
+CONFIG_PHY_INTEL_LGM_EMMC=m
+# CONFIG_FAIL_MMC_REQUEST is not set
+
+### Online Reference
+[MMC Host drivers (Elixir)](https://elixir.bootlin.com/linux/v6.16.8-1-default/source/drivers/mmc/host)
+
+## Live Advanced Card Status
+- Host: mmc0
+- Driver: rtsx_pci_sdmmc
+- Card present: Yes
+- Ready: None
+- Timing: None
+- Max current: None
+- OCR: None
+- Card detection: None
+- Pin mapping: Refer to board datasheet
+- Capacity: 125069950976
+- Block size: 512
+- Read-only: No
+- CID:
+- CSD:
+- EXT_CSD:

@@ -1,0 +1,66 @@
+## @file
+#  Pure UEFI PI 1.8 SPI-Mode SD/MMC Block Driver INF (v3.0.0 — Zero Shims)
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = SdSpiBlockDxe
+  FILE_GUID                      = 0A41A406-8D3C-46A4-AD4B-D76BD61F46CD
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 3.0.0
+  ENTRY_POINT                    = SdSpiBlockDxeEntryPoint
+  UNLOAD_IMAGE                   = SdSpiBlockDxeUnload
+
+[Sources]
+  SdSpiBlockDxe.h
+  SdSpiBlockDxe.c
+  SdSpiBlockIo.h
+  SdSpiBlockIo.c
+  SdSpiDevice.h
+  SdSpiDevice.c
+  SdSpiCommands.h
+  SdSpiCommands.c
+  SdSpiHw.h
+  SdSpiHw.c
+  SdSpiDevicePath.c
+  CsdParser.c
+  ConfigOverride/ConfigParser.h
+  ConfigOverride/ConfigParser.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  SdSpiBlockDxe/SdSpiBlockDxe.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  DevicePathLib
+  DebugLib
+  PcdLib
+  SdSpiCrcLib
+
+[Protocols]
+  gEfiSpiHcProtocolGuid              ## TO_START
+  gEfiSpiConfigurationProtocolGuid   ## CONSUMES
+  gEfiDevicePathProtocolGuid         ## TO_START / BY_START
+  gEfiBlockIoProtocolGuid            ## BY_START
+  gEfiBlockIo2ProtocolGuid           ## BY_START
+  gEfiLoadedImageProtocolGuid        ## CONSUMES
+  gEfiSimpleFileSystemProtocolGuid   ## SOMETIMES_CONSUMES
+
+[Guids]
+  gSdSpiBlockPeripheralDriverGuid    ## CONSUMES
+  gSdSpiDevicePathGuid               ## PRODUCES
+  gEfiFileInfoGuid                   ## SOMETIMES_CONSUMES
+
+[Pcd]
+  gSdSpiBlockDxeTokenSpaceGuid.PcdForceSpiCrcCheck
+  gSdSpiBlockDxeTokenSpaceGuid.PcdSpiMaxClockFrequencyHz
+  gSdSpiBlockDxeTokenSpaceGuid.PcdSdCardPowerOnDelayMs

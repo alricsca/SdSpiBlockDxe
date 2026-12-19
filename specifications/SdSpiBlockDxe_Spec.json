@@ -1,0 +1,274 @@
+{
+  "project": {
+    "name": "SdSpiBlockDxe",
+    "version": "3.0.0",
+    "status": "Active Development",
+    "maintainer": "alricsca",
+    "license": "BSD-2-Clause-Patent OR GPL-3.0-or-later",
+    "goal": "Provide a pure UEFI-compliant, zero-shim, installable SD/MMC boot driver stack enabling UEFI to read and boot from FAT32 EFI System Partitions on SD cards, with zero-flag defaults, optional companion INI quirk configuration, and documented standard UEFI protocol APIs for third-party hardware drivers.",
+    "targets": [
+      "UEFI 2.8+ Specification Compliance (Block I/O, Block I/O 2, PCI I/O, SD/MMC Pass Thru, Loaded Image, Simple File System)",
+      "EDK2 Standard SDHCI Stack Integration (SdMmcPciHcDxe + SdDxe + EDKII_SD_MMC_OVERRIDE_PROTOCOL)",
+      "Zero-Flag Optional Companion Configuration (SdMmcConfig.ini)",
+      "Documented Standard UEFI Extension APIs for Proprietary Controllers (EFI_SD_MMC_PASS_THRU_PROTOCOL)",
+      "Optional UEFI PI 1.8 SPI-Mode SD Block Driver (Embedded/SBC SPI-wired SD slots)",
+      "SD Physical Layer v7.10 & SD Host Controller Simplified Specification v4.20 Compliance"
+    ],
+    "architecture": ["X64", "IA32", "AARCH64"]
+  },
+
+  "architectural_layers": {
+    "primary_onboard_sd_stack": {
+      "description": "Pure UEFI stack for onboard PC/laptop PCIe SDHCI readers and third-party PCIe SD host controllers.",
+      "flow": "EFI_PCI_IO_PROTOCOL -> (SdMmcPciHcDxe [+ optional SdMmcConfigOverrideDxe via EDKII_SD_MMC_OVERRIDE_PROTOCOL] | 3rd-party Host Driver) -> EFI_SD_MMC_PASS_THRU_PROTOCOL -> SdDxe -> EFI_BLOCK_IO / BLOCK_IO2 -> PartitionDxe -> FatDxe -> UEFI Boot Manager",
+      "internal_usb_note": "Internal USB SD readers are handled natively by built-in UEFI UsbMassStorageDxe."
+    },
+    "optional_spi_sd_stack": {
+      "description": "Optional pure UEFI PI 1.8 block driver for embedded/SBC boards where an SD socket is physically wired to a general-purpose SPI bus.",
+      "flow": "EFI_SPI_HC_PROTOCOL + EFI_SPI_CONFIGURATION_PROTOCOL (recommended) OR EFI_SPI_IO_PROTOCOL (via gSdSpiBlockPeripheralDriverGuid) -> SdSpiBlockDxe -> EFI_BLOCK_IO / BLOCK_IO2 -> PartitionDxe -> FatDxe -> UEFI Boot Manager"
+    }
+  },
+
+  "edk2_integration": {
+    "config_override_driver": {
+      "module_name": "SdMmcConfigOverrideDxe",
+      "module_type": "UEFI_DRIVER",
+      "protocols_consumed": [
+        "EFI_LOADED_IMAGE_PROTOCOL",
+        "EFI_SIMPLE_FILE_SYSTEM_PROTOCOL (optional; silent fallback to defaults when absent or in FV)",
+        "EFI_PCI_IO_PROTOCOL (optional; for PCI VID:DID matching and bounded register ops)"
+      ],
+      "protocols_produced": [
+        "EDKII_SD_MMC_OVERRIDE_PROTOCOL (gEdkiiSdMmcOverrideProtocolGuid, Version 3)"
+      ]
+    },
+    "sdhci_boot_bundle": {
+      "modules": [
+        "SdMmcConfigOverrideDxe.efi (optional companion-config quirk provider)",
+        "MdeModulePkg/Bus/Pci/SdMmcPciHcDxe/SdMmcPciHcDxe.inf (unmodified EDK2)",
+        "MdeModulePkg/Bus/Sd/SdDxe/SdDxe.inf (unmodified EDK2)"
+      ]
+    },
+    "spi_block_driver": {
+      "module_name": "SdSpiBlockDxe",
+      "module_type": "UEFI_DRIVER",
+      "protocols_consumed": [
+        "EFI_SPI_HC_PROTOCOL (recommended)",
+        "EFI_SPI_CONFIGURATION_PROTOCOL (recommended)",
+        "EFI_SPI_IO_PROTOCOL (alternative; bound via driver-specific gSdSpiBlockPeripheralDriverGuid)",
+        "EFI_LOADED_IMAGE_PROTOCOL (optional companion config discovery)",
+        "EFI_SIMPLE_FILE_SYSTEM_PROTOCOL (optional companion config discovery)"
+      ],
+      "protocols_produced": [
+        "EFI_BLOCK_IO_PROTOCOL",
+        "EFI_BLOCK_IO2_PROTOCOL",
+        "EFI_DEVICE_PATH_PROTOCOL",
+        "EFI_COMPONENT_NAME2_PROTOCOL"
+      ],
+      "explicitly_excluded_protocols": [
+        "gEfiSpiIoProtocolGuid (does not exist in UEFI PI 1.8)",
+        "EFI_LEGACY_SPI_CONTROLLER_PROTOCOL (BIOS NOR flash protection only)",
+        "EFI_GPIO_PROTOCOL (non-standard; not in MdePkg/MdeModulePkg)"
+      ]
+    },
+    "required_packages": ["MdePkg", "MdeModulePkg"],
+    "library_dependencies": [
+      "UefiDriverEntryPoint",
+      "UefiBootServicesTableLib",
+      "UefiLib",
+      "BaseLib",
+      "BaseMemoryLib",
+      "MemoryAllocationLib",
+      "DevicePathLib",
+      "PrintLib",
+      "DebugLib",
+      "PcdLib",
+      "TimerLib"
+    ],
+    "pcd_definitions": {
+      "PcdForceSpiCrcCheck": {"type": "BOOLEAN", "default": "TRUE"},
+      "PcdSpiMaxClockFrequencyHz": {"type": "UINT32", "default": "25000000"},
+      "PcdSdCardPowerOnDelayMs": {"type": "UINT32", "default": "10"}
+    }
+  },
+
+  "companion_config_specification": {
+    "filename": "SdMmcConfig.ini",
+    "format": "Plain-text INI (UTF-8/ASCII, LF or CRLF, # or ; comments)",
+    "max_file_size_bytes": 65536,
+    "discovery_order": [
+      "<DriverDirectory>\\SdMmcConfig.ini (derived from EFI_LOADED_IMAGE_PROTOCOL)",
+      "\\EFI\\Drivers\\SdMmcConfig.ini"
+    ],
+    "missing_file_behavior": "Silent fallback to built-in pure UEFI defaults (zero flags, zero errors).",
+    "section_precedence": [
+      "[pci:VVVV:DDDD:SSSS:PPPP]",
+      "[pci:VVVV:DDDD]",
+      "[spi:XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX]",
+      "[default]"
+    ],
+    "supported_keys": {
+      "Ignore": "BOOLEAN (default false)",
+      "BaseClockMHz": "UINT32 (0 = hardware register)",
+      "MaxClockMHz": "UINT32 (0 = no cap)",
+      "MaxBusWidth": "UINT8 (0 = hw, 1, 4, or 8)",
+      "DisableUhs": "BOOLEAN",
+      "DisableHighSpeed": "BOOLEAN",
+      "DisableAdma2": "BOOLEAN",
+      "ForcePio": "BOOLEAN",
+      "CapClearMask": "UINT64 (hex bitmask)",
+      "CapSetMask": "UINT64 (hex bitmask)",
+      "PowerOnDelayMs": "UINT32 (capped at 1000 ms)",
+      "ResetDelayUs": "UINT32 (capped at 100000 us)",
+      "CsDelayUs": "UINT32 (SPI mode; capped at 1000 us)",
+      "ForceCrcCheck": "BOOLEAN (SPI mode)",
+      "ForceCardPresent": "BOOLEAN (SDHCI)",
+      "ResetPre": "Bounded RegOpList (<= 16 ops)",
+      "ResetPost": "Bounded RegOpList (<= 16 ops)",
+      "InitHostPre": "Bounded RegOpList (<= 16 ops)",
+      "InitHostPost": "Bounded RegOpList (<= 16 ops)"
+    },
+    "supported_reg_ops": [
+      "pci_write8(offset, clear_mask, set_bits)",
+      "pci_write16(offset, clear_mask, set_bits)",
+      "pci_write32(offset, clear_mask, set_bits)",
+      "mmio_write8(bar, offset, clear_mask, set_bits)",
+      "mmio_write32(bar, offset, clear_mask, set_bits)",
+      "mmio_poll32(bar, offset, mask, expected, timeout_us)",
+      "stall_us(microseconds)"
+    ]
+  },
+
+  "third_party_extension_apis": {
+    "description": "Proprietary vendor shims are removed from the core driver. Interested parties extend hardware support using independent, installable .efi drivers implementing official UEFI/EDK2 protocols.",
+    "sdhci_complex_quirks": {
+      "protocol": "EDKII_SD_MMC_OVERRIDE_PROTOCOL",
+      "guid": "gEdkiiSdMmcOverrideProtocolGuid",
+      "header": "MdeModulePkg/Include/Protocol/SdMmcOverride.h",
+      "version": 3,
+      "methods": ["Capability", "NotifyPhase"]
+    },
+    "proprietary_host_controllers": {
+      "protocol": "EFI_SD_MMC_PASS_THRU_PROTOCOL",
+      "guid": "gEfiSdMmcPassThruProtocolGuid",
+      "header": "MdePkg/Include/Protocol/SdMmcPassThru.h",
+      "methods": ["PassThru", "GetNextSlot", "BuildDevicePath", "GetSlotNumber", "ResetDevice"],
+      "examples": ["RealTek RTS5209/RTS5229/RTS5264 PCIe bridges", "Alcor PCIe readers", "Custom MMIO SD controllers"],
+      "planned_reference_example": {
+        "name": "Examples/RtsxPciPassThruDxe",
+        "priority": "Optional (post-core)",
+        "decoupled": true,
+        "reference_sources": "projects/rts5264",
+        "purpose": "Demonstrate a standalone third-party EFI_SD_MMC_PASS_THRU_PROTOCOL driver plugging into unmodified EDK2 SdDxe.efi without coupling to core drivers."
+      }
+    },
+    "spi_board_integration": {
+      "protocols": ["EFI_SPI_HC_PROTOCOL", "EFI_SPI_CONFIGURATION_PROTOCOL"],
+      "binding_guid": "gSdSpiBlockPeripheralDriverGuid",
+      "headers": ["MdePkg/Include/Protocol/SpiHc.h", "MdePkg/Include/Protocol/SpiConfiguration.h"]
+    }
+  },
+
+  "hardware": {
+    "supported_cards": {
+      "sdhci_and_passthru_mode": ["SDSC", "SDHC", "SDXC", "SDUC (host-dependent)", "eMMC/MMC"],
+      "spi_mode": ["SDSC (up to 2GB)", "SDHC (2GB to 32GB)", "SDXC (32GB to 2TB)", "Legacy MMC (SDUC is not supported in SPI mode per SD spec)"]
+    },
+    "spi_timing_constraints": {
+      "initialization_clock_khz": [100, 400],
+      "operational_clock_mhz_max": 25,
+      "power_on_dummy_clocks_min": 74,
+      "power_on_dummy_clocks_cs_state": "DEASSERTED (High)",
+      "post_vdd_stabilization_delay_ms_min": 1
+    }
+  },
+
+  "command_implementation_spi": {
+    "spi_command_frame_format": {
+      "length": 6,
+      "structure": [
+        "Byte 0: [0x40 | CMD]",
+        "Byte 1: ARG[31:24]",
+        "Byte 2: ARG[23:16]",
+        "Byte 3: ARG[15:8]",
+        "Byte 4: ARG[7:0]",
+        "Byte 5: (CRC7 << 1) | 0x01"
+      ]
+    },
+    "crc_implementation": {
+      "crc7_polynomial": "x^7 + x^3 + 1 (0x89)",
+      "crc16_polynomial": "x^16 + x^12 + x^5 + 1 (0x1021)",
+      "apis": [
+        "UINT8 CalculateCrc7(IN CONST UINT8 *Data, IN UINTN Length)",
+        "UINT16 CalculateCrc16(IN CONST UINT8 *Data, IN UINTN Length)"
+      ]
+    }
+  },
+
+  "source_organization": {
+    "config_override_module": [
+      "ConfigOverride/SdMmcConfigOverrideDxe.inf",
+      "ConfigOverride/SdMmcConfigOverrideDxe.c",
+      "ConfigOverride/ConfigParser.c",
+      "ConfigOverride/ConfigParser.h",
+      "ConfigOverride/SdMmcConfig.example.ini"
+    ],
+    "spi_block_driver": [
+      "SdSpiBlockDxe.c",
+      "SdSpiBlockDxe.h",
+      "SdSpiBlockIo.c",
+      "SdSpiBlockIo.h",
+      "SdSpiDevice.c",
+      "SdSpiDevice.h",
+      "SdSpiHw.c",
+      "SdSpiHw.h",
+      "SdSpiCommands.c",
+      "SdSpiCommands.h",
+      "SdSpiDevicePath.c",
+      "CsdParser.c",
+      "SdSpiBlockDxe.inf"
+    ],
+    "libraries": [
+      "Library/SdSpiCrcLib/SdSpiCrcLib.c",
+      "Library/SdSpiBufferLib/SdSpiBufferLib.c",
+      "Library/SdSpiDebugLib/SdSpiDebugLib.c"
+    ],
+    "build_configuration": [
+      "SdSpiBlockDxe.dec",
+      "SdSpiBlockDxe.dsc"
+    ]
+  },
+
+  "diagnostics_testing": {
+    "test_categories": {
+      "unit_tests": [
+        "ConfigParser (missing file, precedence, masks, bounded reg-ops, malformed input)",
+        "CRC7 and CRC16 known-answer vectors",
+        "CSD v1/v2 parsing and write-protect flags"
+      ],
+      "integration_tests": [
+        "QEMU/OVMF SDHCI PCI boot of FAT32 ESP with zero flags (no .ini)",
+        "QEMU/OVMF SDHCI PCI boot with SdMmcConfig.ini quirks active",
+        "EFI_BLOCK_IO2 token status and event signaling verification",
+        "Out-of-bounds LBA and overflow rejection",
+        "SPI-mode 74-clock CS-high init and FAT32 mount on PI 1.8 SPI harness"
+      ]
+    }
+  },
+
+  "metadata": {
+    "document_author": "alricsca",
+    "format_version": "unified-3.0",
+    "config_api_version": "1.0.0",
+    "source_documents": [
+      "SdSpiBlockDxe_DesignArchitecture_v3.0.0.md",
+      "SdSpiBlockDxe_ConfigAndExtensionApi_v1.0.md",
+      "SdSpiBlockDxe_Spec.json",
+      "UEFI 2.8+ Specification",
+      "UEFI PI 1.8 Specification (SPI Layer)",
+      "EDK2 MdeModulePkg (SdMmcOverride, SdMmcPciHcDxe, SdDxe)",
+      "SD Physical Layer v7.10 & SDHCI v4.20"
+    ],
+    "notes": "v3.0.0 removes the proprietary 30-slot shim framework, non-standard GPIO/LegacySPI dependencies, and fabricated gEfiSpiIoProtocolGuid in favor of pure UEFI protocol boundaries, zero-flag defaults with optional sibling SdMmcConfig.ini quirks, and documented standard UEFI extension APIs."
+  }
+}

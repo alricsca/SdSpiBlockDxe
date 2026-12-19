@@ -1,0 +1,43 @@
+## @file
+#  Zero-Flag Companion Configuration SD/MMC Override DXE Driver INF.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = SdMmcConfigOverrideDxe
+  FILE_GUID                      = D282DE0A-1DD4-40B1-B0D2-EFB6AA1BD72B
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 3.0.0
+  ENTRY_POINT                    = SdMmcConfigOverrideEntryPoint
+  UNLOAD_IMAGE                   = SdMmcConfigOverrideUnload
+
+[Sources]
+  SdMmcConfigOverrideDxe.c
+  ConfigParser.c
+  ConfigParser.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  SdSpiBlockDxe/SdSpiBlockDxe.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  DevicePathLib
+  DebugLib
+
+[Protocols]
+  gEdkiiSdMmcOverrideProtocolGuid    ## PRODUCES
+  gEfiLoadedImageProtocolGuid        ## CONSUMES
+  gEfiSimpleFileSystemProtocolGuid   ## SOMETIMES_CONSUMES
+  gEfiPciIoProtocolGuid              ## SOMETIMES_CONSUMES
+
+[Guids]
+  gEfiFileInfoGuid                   ## SOMETIMES_CONSUMES

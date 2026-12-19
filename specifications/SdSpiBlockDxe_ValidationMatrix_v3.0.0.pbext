@@ -1,0 +1,18 @@
+tests {
+  unit: "ConfigParser: missing file silent fallback to defaults"
+  unit: "ConfigParser: section precedence ([pci:V:D:SV:SD] > [pci:V:D] > [spi:GUID] > [default])"
+  unit: "ConfigParser: capability bitmasks, timing caps, and bounded RegOpList validation"
+  unit: "ConfigParser: resilience against malformed lines, oversized files, and invalid offsets"
+  unit: "SdSpiCrcLib: CRC7 and CRC16 known-answer test vectors"
+  unit: "CsdParser: CSD v1.0 (SDSC) and CSD v2.0 (SDHC/SDXC) capacity and write-protect bits"
+  integration: "QEMU/OVMF PCIe SDHCI boot of FAT32 ESP with zero flags and no SdMmcConfig.ini"
+  integration: "QEMU/OVMF PCIe SDHCI boot with sibling SdMmcConfig.ini applying quirks via EDKII_SD_MMC_OVERRIDE_PROTOCOL"
+  integration: "Firmware Volume (FV) dispatch graceful fallback when SimpleFileSystem is unavailable"
+  integration: "EFI_BLOCK_IO_PROTOCOL bounds/overflow/alignment rejection"
+  integration: "EFI_BLOCK_IO2_PROTOCOL TransactionStatus and Token->Event signaling"
+  integration: "PI 1.8 SPI-mode >= 74 dummy clocks (CS high), 400 kHz -> 25 MHz transition, single/multi-block R/W, and FAT32 mount"
+  platform: "X64"
+  platform: "IA32"
+  platform: "AARCH64"
+  notes: "SDHCI boot tests run automatically in QEMU/OVMF without physical hardware; SPI-mode tests require a PI 1.8 SPI harness or embedded SBC."
+}

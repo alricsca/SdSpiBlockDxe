@@ -1,0 +1,99 @@
+project {
+  name: "SdSpiBlockDxe"
+  version: "3.0.0"
+  status: "Active Development"
+  goal: "Provide a pure UEFI-compliant, zero-shim, installable SD/MMC boot driver stack enabling UEFI to read and boot FAT32 EFI partitions on SD cards, with zero-flag defaults, optional companion INI quirk configuration, and documented standard UEFI extension APIs."
+  targets: "UEFI 2.8+ Specification Compliance"
+  targets: "EDK2 Standard PCIe SDHCI Stack (SdMmcPciHcDxe + SdDxe + EDKII_SD_MMC_OVERRIDE_PROTOCOL)"
+  targets: "Zero-Flag Optional Companion Config (SdMmcConfig.ini)"
+  targets: "Documented Standard Third-Party Extension API (EFI_SD_MMC_PASS_THRU_PROTOCOL)"
+  targets: "Optional UEFI PI 1.8 SPI-Mode SD Block Driver (Embedded/SBC SPI-wired slots)"
+  targets: "SD Physical Layer v7.10 & SDHCI v4.20 Compliance"
+  architecture: "X64 / IA32 / AARCH64"
+  license: "BSD-2-Clause-Patent OR GPL-3.0-or-later"
+}
+
+edk2_integration {
+  config_override_protocols_consumed: "EFI_LOADED_IMAGE_PROTOCOL"
+  config_override_protocols_consumed: "EFI_SIMPLE_FILE_SYSTEM_PROTOCOL (optional)"
+  config_override_protocols_consumed: "EFI_PCI_IO_PROTOCOL (optional)"
+  config_override_protocols_produced: "EDKII_SD_MMC_OVERRIDE_PROTOCOL"
+
+  sdhci_bundle_modules: "SdMmcConfigOverrideDxe.efi (optional)"
+  sdhci_bundle_modules: "MdeModulePkg/Bus/Pci/SdMmcPciHcDxe/SdMmcPciHcDxe.inf"
+  sdhci_bundle_modules: "MdeModulePkg/Bus/Sd/SdDxe/SdDxe.inf"
+
+  spi_protocols_consumed: "EFI_SPI_HC_PROTOCOL (recommended)"
+  spi_protocols_consumed: "EFI_SPI_CONFIGURATION_PROTOCOL (recommended)"
+  spi_protocols_consumed: "EFI_SPI_IO_PROTOCOL (alternative via gSdSpiBlockPeripheralDriverGuid)"
+  spi_protocols_produced: "EFI_BLOCK_IO_PROTOCOL"
+  spi_protocols_produced: "EFI_BLOCK_IO2_PROTOCOL"
+  spi_protocols_produced: "EFI_DEVICE_PATH_PROTOCOL"
+  spi_protocols_produced: "EFI_COMPONENT_NAME2_PROTOCOL"
+
+  library_dependencies: "UefiDriverEntryPoint"
+  library_dependencies: "UefiBootServicesTableLib"
+  library_dependencies: "UefiLib"
+  library_dependencies: "BaseLib"
+  library_dependencies: "BaseMemoryLib"
+  library_dependencies: "MemoryAllocationLib"
+  library_dependencies: "DevicePathLib"
+  library_dependencies: "PrintLib"
+  library_dependencies: "DebugLib"
+  library_dependencies: "PcdLib"
+  library_dependencies: "TimerLib"
+
+  pcd_definitions {
+    PcdForceSpiCrcCheck {
+      type: "BOOLEAN"
+      default: "TRUE"
+    }
+    PcdSpiMaxClockFrequencyHz {
+      type: "UINT32"
+      default: "25000000"
+    }
+    PcdSdCardPowerOnDelayMs {
+      type: "UINT32"
+      default: "10"
+    }
+  }
+}
+
+features {
+  core: "Pure UEFI compliance with zero proprietary vendor shims"
+  core: "Zero-flag out-of-the-box defaults"
+  core: "Automatic sibling SdMmcConfig.ini discovery via EFI_LOADED_IMAGE_PROTOCOL"
+  core: "Declarative PCI/SPI capability, timing, and bounded register-op quirks"
+  core: "Standard EDKII_SD_MMC_OVERRIDE_PROTOCOL integration with unmodified EDK2 SdMmcPciHcDxe"
+  core: "Documented EFI_SD_MMC_PASS_THRU_PROTOCOL API for third-party proprietary host drivers"
+  core: "UEFI Block I/O and Block I/O 2 compliance with FAT32 ESP bootability"
+  spi_optional: "PI 1.8 compliant SPI-mode SD block driver for SPI-wired embedded/SBC slots"
+  spi_optional: "CRC7/CRC16 integrity checks and in-band CMD0/CMD13 card detection"
+  spi_optional: "Spec-compliant >= 74 dummy clocks with CS high and 400 kHz -> 25 MHz clock switching"
+}
+
+milestones {
+  phase_1: "Remove legacy shim framework (Shims/, SdSpiShim.*) and synchronize INF/DSC files"
+  phase_2: "Implement ConfigOverride (SdMmcConfigOverrideDxe + ConfigParser) and unit tests"
+  phase_3: "Build and validate zero-flag SDHCI boot bundle (SdMmcConfigOverrideDxe + SdMmcPciHcDxe + SdDxe) on QEMU/OVMF"
+  phase_4: "Fix PI 1.8 SPI binding, init sequence, TimerLib timing, and BlockIo2 compliance in SdSpiBlockDxe"
+  phase_5: "Publish SdMmcConfig.example.ini and third-party EFI_SD_MMC_PASS_THRU_PROTOCOL reference guide"
+  phase_6_optional: "Build standalone third-party reference example (Examples/RtsxPciPassThruDxe) implementing EFI_SD_MMC_PASS_THRU_PROTOCOL for RealTek RTS5264 using projects/rts5264 reference sources — strictly decoupled from core drivers"
+}
+
+metadata {
+  document_author: "alricsca"
+  format_version: "unified-3.0"
+  config_api_version: "1.0.0"
+  notes: "v3.0.0 replaces v2.2.0 shim registry with pure UEFI protocol layering and optional companion SdMmcConfig.ini."
+}
+
+changelog {
+  removed: "30-slot proprietary shim registry, RealTek/Haswell embedded shims, SdSpiTool.efi, SdSpiShimOverride variable"
+  removed: "Fabricated gEfiSpiIoProtocolGuid, EFI_LEGACY_SPI_CONTROLLER_PROTOCOL, and non-standard EFI_GPIO_PROTOCOL"
+  removed: "SDUC claim in SPI mode (not supported by SD Physical Layer spec)"
+  added: "Zero-flag companion config file (SdMmcConfig.ini) with bounded declarative quirks"
+  added: "SdMmcConfigOverrideDxe producing EDKII_SD_MMC_OVERRIDE_PROTOCOL for unmodified EDK2 SdMmcPciHcDxe + SdDxe"
+  added: "Documented standard third-party extension APIs (EDKII_SD_MMC_OVERRIDE_PROTOCOL and EFI_SD_MMC_PASS_THRU_PROTOCOL)"
+  changed: "Version updated 2.2.0 -> 3.0.0; SPI driver updated to real UEFI PI 1.8 EFI_SPI_HC / EFI_SPI_IO semantics"
+}
